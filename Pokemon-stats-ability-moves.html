@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pokémon Stat Overlay</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: transparent;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* === Main container (transparent for OBS) === */
+  .container {
+    display: flex;
+    align-items: flex-start;
+    gap: 0px;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(15,23,42,0.94), rgba(30,41,59,0.90));
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.55),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    width: 880px;
+  }
+
+  /* === Sprite side === */
+  .pokemon-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 220px;
+    flex-shrink: 0;
+  }
+
+  .sprite-frame {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 55%,
+                  rgba(255,255,255,0.18),
+                  rgba(255,255,255,0.04) 60%,
+                  rgba(255,255,255,0) 75%);
+    border-radius: 50%;
+    position: relative;
+  }
+  .sprite-frame::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,0.12);
+    animation: spin 22s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .sprite {
+    max-width: 350px;
+    max-height: 350px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.6));
+  }
+
+  /* Identity formatting */
+  .pokemon-nickname {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fbbf24;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    line-height: 1.1;
+  }
+  .id-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pokemon-id {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.5px;
+  }
+  .pokemon-name {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: capitalize;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.5px;
+  }
+
+  .types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    justify-content: center;
+  }
+  .type-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .tera-badge {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 0 8px rgba(168,85,247,0.4);
+  }
+
+  /* === Right side === */
+  .main-info-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* Stat Graph Section */
+  .stats-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fbbf24;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .total-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.4);
+    color: #fbbf24;
+    letter-spacing: 0.6px;
+  }
+  .total-pill b {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+  }
+
+  .stat-headers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    padding-bottom: 2px;
+  }
+  .header-label { width: 55px; text-align: right; }
+  .header-bar { flex: 1; }
+  .header-num { width: 32px; text-align: right; }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-label {
+    width: 55px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: rgba(255,255,255,0.82);
+    text-align: right;
+  }
+  .bar-container {
+    flex: 1;
+    height: 16px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    background: #ef4444;
+    transition: background-color 80ms linear;
+    box-shadow:
+      inset 0 -3px 0 rgba(0,0,0,0.28),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+    position: relative;
+  }
+  .bar::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 35%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.25), rgba(255,255,255,0));
+  }
+
+  .stat-value, .stat-iv, .stat-ev, .stat-aftercalcs{
+    width: 32px;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  .stat-iv { color: #60a5fa; }
+  .stat-ev { color: #34d399; }
+  .stat-aftercalcs { color: #000000; }
+
+  /* === Details Section (Item, Ability, Nature) === */
+  .details-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .item-sprite {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+  .detail-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .detail-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .detail-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: capitalize;
+  }
+
+  /* === 4 Move Boxes === */
+  /* === Move Boxes === */
+.moves-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.move-card {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* Left side container for Name and Stats */
+.move-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.move-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  text-transform: capitalize;
+  text-shadow: 
+    -1px -1px 0 #000,  
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000,
+     0px  2px 4px rgba(0,0,0,0.8);
+}
+
+.move-stats {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  text-shadow: 
+    -1px -1px 0 #000,  
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000,
+     0px  2px 4px rgba(0,0,0,0.8);
+}
+.move-stats span b {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Right side container stacking Type Badge on top of Category Icon */
+.move-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centers them neatly relative to each other */
+  gap: 4px;
+}
+
+.move-type-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.3);
+  text-align: center;
+  min-width: 55px;
+}
+
+.move-category-icon {
+  width: 40px;
+  height: 25px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- LEFT SIDE: Sprite + Identity -->
+  <div class="pokemon-side">
+    <div class="sprite-frame">
+      <img class="sprite" id="sprite" src="" alt="", style="height:200px;">
+    </div>
+    
+    <div class="pokemon-nickname" id="nickname">—</div>
+
+    <div class="id-name-row">
+      <span class="pokemon-id" id="id">#0000</span>
+      <span class="pokemon-name" id="name">—</span>
+    </div>
+
+    <div class="types" id="types"></div>
+  </div>
+
+  <!-- RIGHT SIDE: Stats, Item/Ability/Nature, and Moves -->
+  <div class="main-info-side">
+    
+    <div class="stats-side">
+      <div class="title-row">
+        <div class="total-pill">Total <b id="total">0</b></div>
+      </div>
+      
+      <div class="stat-headers">
+        <div class="header-label">Stats</div>
+        <div class="header-bar"></div>
+        <div class="header-num">Base</div>
+        <div class="header-num" style="color: #60a5fa;">IV</div>
+        <div class="header-num" style="color: #34d399;">EV</div>
+        <div class="header-num" style="color: #000000;"></div>
+      </div>
+
+      <div id="stats"></div>
+    </div>
+
+    <div class="details-box">
+      <div class="detail-item">
+        <img class="item-sprite" id="item-sprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/leftovers.png" alt="Item">
+        <div class="detail-text">
+          <span class="detail-label">Item</span>
+          <span class="detail-val" id="item-name">Leftovers</span>
+        </div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-text">
+          <span class="detail-label">Ability</span>
+          <span class="detail-val" id="ability-name">Multiscale</span>
+        </div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-text">
+          <span class="detail-label">Nature</span>
+          <span class="detail-val" id="nature-name">Adamant</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Dynamic Move Cards Container -->
+    <div class="moves-grid" id="moves-container">
+      <!-- Dynamically populated -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ Configuration via URL params:
+   ?pokemon=gengar                                    -> load a specific Pokémon
+   ?duration=2200                                     -> animation duration in ms
+   ?hidecontrols                                      -> hide the bottom control panel (OBS mode)
+   ?autoreplay=8000                                   -> auto-replay every N ms (loop demo)
+   ?hp=100&atk=180&def=100&spa=180&spdef=100&spd=115  -> Base stats
+   ?hp_ev=252&atk_ev=252
+   ?hp_iv=31&atk_iv=31
+   ?tera=normal
+   ?item=master-ball
+   ?ability='delta-stream'
+   ?Nature
+   ?moves=dragon-ascent,v-create,outrage,extreme-speed
+   ?nickname
+  ============================================================ */
+const STAT_LABELS = {
+  'hp':               'HP',
+  'attack':           'Atk',
+  'defense':          'Def',
+  'special-attack':   'SpA',
+  'special-defense':  'SpD',
+  'speed':            'Spe'
+};
+const NATURE_MAP = {
+  'Hardy':    ['attack','attack'],
+  'Lonely':   ['attack','defense'],
+  'Adamant':  ['attack','special-attack'],
+  'Naughty':  ['attack','special-defense'],
+  'Brave':    ['attack','speed'],
+  'Bold':     ['defense','attack'],
+  'Docile':   ['defense','defense'],
+  'Impish':   ['defense','special-attack'],
+  'Lax':      ['defense','special-defense'],
+  'Relaxed':  ['defense','speed'],
+  'Modest':   ['special-attack','attack'],
+  'Mild':     ['special-attack','defense'],
+  'Bashful':  ['special-attack','special-attack'],
+  'Rash':     ['special-attack','special-defense'],
+  'Quiet':    ['special-attack','speed'],
+  'Calm':     ['special-defense','attack'],
+  'Gentle':   ['special-defense','defense'],
+  'Careful':  ['special-defense','special-attack'],
+  'Quirky':   ['special-defense','special-defense'],
+  'Sassy':    ['special-defense','speed'],
+  'Timid':    ['speed','attack'],
+  'Hasty':    ['speed','defense'],
+  'Jolly':    ['speed','special-attack'],
+  'Naive':    ['speed','special-defense'],
+  'Serious':  ['speed','speed']
+};
+const STAT_ORDER = ['hp','attack','defense','special-attack','special-defense','speed'];
+const MAX_STAT = 255;
+
+const TYPE_COLORS = {
+  normal: '#A8A878', fire: '#F08030', water: '#6890F0', electric: '#F8D030',
+  grass: '#78C850', ice: '#98D8D8', fighting: '#C03028', poison: '#A040A0',
+  ground: '#E0C068', flying: '#A890F0', psychic: '#F85888', bug: '#A8B820',
+  rock: '#B8A038', ghost: '#705898', dragon: '#7038F8', dark: '#705848',
+  steel: '#B8B8D0', fairy: '#EE99AC'
+};
+
+const SAMPLE_IVS = { hp: 31, attack: 31, defense: 31, 'special-attack': 31, 'special-defense': 31, speed: 31 };
+const SAMPLE_EVS = { hp: 0, attack: 0, defense: 0, 'special-attack': 0, 'special-defense': 0, speed: 0 };
+
+/* ---- Animated sprite sources (fallback chain) ----
+   1. SwSh animated GIF  (Gen 8, highest quality, but missing some species)
+   2. normal-sprite GIF  (broader catalogue, covers Pokémon not in SwSh)
+   3. PokeAPI artwork    (static PNG, always-available last resort)         */
+const SWSH_BASE     = 'https://projectpokemon.org/images/sprites-models/swsh-normal-sprites';
+const NORMAL_BASE   = 'https://projectpokemon.org/images/normal-sprite';
+const SHOWD_BASE    = 'https://play.pokemonshowdown.com/sprites/ani'
+
+function setSpriteChain(spriteEl, name, staticFallback) {
+  const candidates = [
+    `${SHOWD_BASE}/${name}.gif`,
+    `${SWSH_BASE}/${name}.gif`,
+    `${NORMAL_BASE}/${name}.gif`,
+    staticFallback
+  ].filter(Boolean);
+
+  let idx = 0;
+  spriteEl.onerror = function () {
+    idx += 1;
+    if (idx < candidates.length) {
+      this.src = candidates[idx];
+    } else {
+      this.onerror = null;
+    }
+  };
+  spriteEl.src = candidates[0];
+}
+
+/* ---- Color tiers (height-driven) ---- */
+function getColorForValue(v) {
+  if (v < 30)  return '#ef4444'; // Red — Very Bad        
+  if (v < 60)  return '#f97316'; // Orange — Bad          
+  if (v < 90)  return '#eab308'; // Yellow — Mediocre     
+  if (v < 120) return '#22c55e'; // Green — Decent        
+  if (v < 150) return '#15803d'; // Dark Green — Very Good
+  return '#3b82f6';              // Blue — Phenomenal     
+}
+
+/* ---- Build the six stat rows ---- */
+function buildStats(stats, customIvs = {}, customEvs = {}, nature) {
+  const container = document.getElementById('stats');
+  container.innerHTML = '';
+  let total = 0;
+  
+  const natureStats = NATURE_MAP[nature];
+  console.log(nature)
+  STAT_ORDER.forEach(name => {
+    const s = stats.find(x => x.name === name);
+    const value = s ? s.value>255?255:s.value : 0;
+    const iv = customIvs[name] !== undefined ? customIvs[name] : (SAMPLE_IVS[name] || 0);
+    const ev = customEvs[name] !== undefined ? customEvs[name] : (SAMPLE_EVS[name] || 0);
+    total += value;
+
+    let stat_end = 0
+    if (name == 'hp') {
+      stat_end = Math.floor(((2*value+iv+Math.floor(ev/4))*100)/100)+110;
+    } else {
+      stat_end = Math.floor(((2*value+iv+Math.floor(ev/4))*100)/100)+5
+    }
+    if (natureStats[0] !== natureStats[1]) {
+        const natureIndex = natureStats.indexOf(name);
+        if (natureIndex === 0) {
+            stat_end = Math.floor(stat_end * 1.1);
+        } else if (natureIndex === 1) {
+            stat_end = Math.floor(stat_end * 0.9);
+        }
+    }
+    
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    row.innerHTML = `
+      <div class="stat-label">${STAT_LABELS[name]}</div>
+      <div class="bar-container">
+        <div class="bar" data-target="${value}"></div>
+      </div>
+      <div class="stat-value" data-target="${value}">0</div>
+      <div class="stat-iv">${iv}</div>
+      <div class="stat-ev">${ev}</div>
+      <div class="stat-aftercalcs">${stat_end}</div>
+    `;
+    container.appendChild(row);
+  });
+  document.getElementById('total').textContent = total;
+}
+
+/* ---- Animate bars from 0 → target ----
+   Bar color reflects the CURRENT animated value, so the bar visibly
+   transitions through every color tier as it grows.            */
+let activeFrames = [];
+function animateStats(duration = 1800) {
+  // Cancel any running animation
+  activeFrames.forEach(id => cancelAnimationFrame(id));
+  activeFrames = [];
+
+  const bars   = document.querySelectorAll('.bar');
+  const values = document.querySelectorAll('.stat-value');
+
+  bars.forEach((bar, i) => {
+    const target    = parseInt(bar.dataset.target, 10);
+    const targetPct = (target / MAX_STAT) * 100;
+    const valueEl   = values[i];
+
+    bar.style.width = '0%';
+    bar.style.backgroundColor = getColorForValue(0);
+    valueEl.textContent = '0';
+
+    // Stagger each row slightly so the cascade looks alive
+    const delay = i * 60;
+    const start = performance.now() + delay;
+
+    function step(now) {
+      if (now < start) {
+        const id = requestAnimationFrame(step);
+        activeFrames.push(id);
+        return;
+      }
+      const elapsed = now - start;
+      const t = Math.min(elapsed / duration, 1);
+
+      // Ease-out cubic for a snappy, satisfying fill
+      const eased = 1 - Math.pow(1 - t, 3);
+      const currentValue = Math.round(target * eased);
+      const currentPct   = targetPct * eased;
+
+      bar.style.width = currentPct + '%';
+      bar.style.backgroundColor = getColorForValue(currentValue);
+      valueEl.textContent = currentValue;
+
+      if (t < 1) {
+        const id = requestAnimationFrame(step);
+        activeFrames.push(id);
+      }
+    }
+    const id = requestAnimationFrame(step);
+    activeFrames.push(id);
+  });
+}
+
+/* ---- Fetch Move from PokeAPI ---- */
+async function loadMoveDetails(moveNames) {
+  const container = document.getElementById('moves-container');
+  container.innerHTML = '';
+
+  for (const moveName of moveNames) {
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/move/${moveName}`);
+      if (!res.ok) continue;
+      const moveData = await res.json();
+
+      const name = moveData.name.replace('-', ' ');
+      const type = moveData.type.name;
+      const category = moveData.damage_class.name; // physical, special, or status
+      const power = moveData.power !== null ? moveData.power : '—';
+      const accuracy = moveData.accuracy !== null ? `${moveData.accuracy}%` : '—';
+      
+      const typeColor = TYPE_COLORS[type] || '#777';
+      const catIconUrl = `https://img.pokemondb.net/images/icons/${category}.png`;
+
+      const card = document.createElement('div');
+      card.className = 'move-card';
+      /* Set transparency of move to type and 70%*/
+      card.style.background = typeColor + 'B3';
+      
+      card.innerHTML = `
+        <div class="move-info">
+          <span class="move-name">${name}</span>
+          <div class="move-stats">
+            <span>BP: <b>${power}</b></span>
+            <span>ACC: <b>${accuracy}</b></span>
+          </div>
+        </div>
+        <div class="move-badges">
+          <span class="move-type-badge" style="background: ${typeColor};">${type}</span>
+          <img class="move-category-icon" src="${catIconUrl}" alt="${category}" title="${category}">
+        </div>
+      `;
+      container.appendChild(card);
+    } catch (err) {
+      console.error('Failed to load move:', moveName, err);
+    }
+  }
+}
+/* Helper to map short stat names to PokeAPI names */
+const STAT_MAP = {
+  hp: 'hp',
+  atk: 'attack',
+  def: 'defense',
+  spa: 'special-attack',
+  spdef: 'special-defense',
+  spe: 'speed'
+};
+async function resolveDisplayId(data) {
+  // If already a standard Pokémon (ID 10000 or less), use it directly
+  if (data.id <= 10000) {
+    return data.id;
+  }
+
+  const parts = data.name.split('-');
+
+  // Try progressively longer prefixes: "xxx", then "xxx-yyy", etc.
+  for (let i = 1; i <= parts.length; i++) {
+    const query = parts.slice(0, i).join('-');
+    const res = await fetch(
+      `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(query.toLowerCase())}`
+    );
+
+    if (!res.ok) {
+      // Try the next slice prefix
+      continue;
+    }
+
+    const candidate = await res.json();
+    if (candidate.id <= 10000) {
+      return candidate.id;
+    }
+  }
+
+  // Fallback to the original ID if no base/standard form is found
+  return data.id;
+}
+
+/* ---- Fetch Pokémon from PokeAPI ---- */
+async function loadPokemon(query, overrides = {}) {
+  const body = document.body;
+  body.classList.add('loading');
+  try {
+    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(query.toLowerCase())}`);
+    if (!res.ok) throw new Error('Pokémon not found');
+    const data = await res.json();
+
+    /* Get the pokemon sprite*/
+    const staticArt = data.sprites.other['official-artwork']?.front_default || data.sprites.front_default;
+    
+    // Load animated sprite via fallback chain (uses data.name for the URL)
+    setSpriteChain(document.getElementById('sprite'), data.name, staticArt);
+
+    // Override Nickname or default to uppercase Pokémon name
+    const nicknameText = overrides.nickname ? overrides.nickname.toUpperCase() : data.name.toUpperCase().replace(/-/g,' ');
+    document.getElementById('nickname').textContent = nicknameText;
+    document.getElementById('name').textContent = data.name.replace(/-/g,' ');
+    document.getElementById('nature-name').textContent = overrides.nature ? overrides.nature.charAt(0).toUpperCase()+ overrides.nature.slice(1) : 'Adamant'
+
+    // Ignore the pokeapi numbering and pick the basenumber of the pokemon see #10079 rayquaza-mega
+    const displayId = await resolveDisplayId(data);
+    document.getElementById('id').textContent = '#' + String(displayId).padStart(4, '0');
+    // Override Ability or default to first API ability
+    if (overrides.ability) {
+      document.getElementById('ability-name').textContent = overrides.ability.replace('-', ' ');
+    } else if (data.abilities && data.abilities.length > 0) {
+      document.getElementById('ability-name').textContent = data.abilities[0].ability.name.replace('-', ' ');
+    }
+
+    // Create the Type Badges
+    const typesEl = document.getElementById('types');
+    typesEl.innerHTML = '';
+    data.types.forEach(t => {
+      const badge = document.createElement('span');
+      badge.className = 'type-badge';
+      badge.textContent = t.type.name;
+      badge.style.background = TYPE_COLORS[t.type.name] || '#777';
+      typesEl.appendChild(badge);
+    });
+
+    // Create the Tera Type Badge
+    const teraType = overrides.tera.toLowerCase() || data.types[0].type.name;
+    const teraTypeCapitalized = teraType.charAt(0).toUpperCase() + teraType.slice(1);
+    
+    const teraBadge = document.createElement('span');
+    teraBadge.className = 'type-badge tera-badge';
+    // Create the Tera Type image
+    const teraImage = document.createElement('img');
+    teraImage.src = `https://play.pokemonshowdown.com/sprites/types/Tera${teraTypeCapitalized}.png`;
+    teraImage.alt = `${teraTypeCapitalized} Tera Type`;
+    teraImage.style.width = '24px';
+    teraImage.style.height = '24px';
+    teraImage.style.objectFit = 'contain';
+    // Add image and text
+    teraBadge.appendChild(teraImage);
+    teraBadge.appendChild(document.createTextNode(`Tera: ${teraTypeCapitalized}`));
+    
+    teraBadge.style.background = TYPE_COLORS[teraType.toLowerCase()] || '#777';
+    teraBadge.style.display = 'inline-flex';
+    teraBadge.style.alignItems = 'center';
+    teraBadge.style.gap = '5px';
+
+    typesEl.appendChild(teraBadge);
+    
+    // Stats builder
+    const stats = data.stats.map(s => {
+      const overrideVal = overrides.stats ? overrides.stats[s.stat.name] : undefined;
+      return {
+        name: s.stat.name,
+        value: overrideVal !== undefined ? overrideVal : s.base_stat
+      };
+    });
+    buildStats(stats, overrides.ivs, overrides.evs, overrides.nature ? overrides.nature.charAt(0).toUpperCase()+ overrides.nature.slice(1) : 'Adamant');
+
+    // Pick 4 moves: use URL param array or slice first 4 from API
+    const sampleMoves = overrides.moves && overrides.moves.length > 0 
+      ? overrides.moves 
+      : data.moves.slice(0, 4).map(m => m.move.name);
+    await loadMoveDetails(sampleMoves);
+
+    // Override Item
+    document.getElementById('item-sprite').src = overrides.item ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${overrides.item}.png` : "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png";
+    document.getElementById('item-name').textContent = overrides.item ? overrides.item.replace('-', ' ') : 'Master Ball';
+    
+    body.classList.remove('loading');
+    // Let the image settle, then play the rising bars
+    setTimeout(() => animateStats(), 200);
+  } catch (e) {
+    body.classList.remove('loading');
+    console.error(e);
+  }
+}
+
+/* ---- Boot: read URL params, load, optional loop ---- */
+(function boot() {
+  const params = new URLSearchParams(location.search);
+
+  const query = params.get('pokemon') || 'rayquaza-mega';
+  // document.getElementById('pokemon-input').value = query;
+
+  // Extract URL parameters
+  const nickname = params.get('nickname');
+  const ability = params.get('ability');
+  const tera = params.get('tera');
+  const item = params.get('item');
+  const nature = params.get('nature');
+  
+  // Parse moves: ?moves=dragon-ascent,v-create,outrage,extreme-speed
+  const movesParam = params.get('moves');
+  const moves = movesParam ? movesParam.split(',').map(m => m.trim().toLowerCase()) : null;
+
+  // Parse custom base stats
+  const customStats = {};
+  // Parse custom IVs
+  const customIvs = {};
+  // Parse custom EVs
+  const customEvs = {};
+
+  Object.keys(STAT_MAP).forEach(shortName => {
+    const apiName = STAT_MAP[shortName];
+
+    // Parse custom stats: ?hp=100&atk=180&def=100&spa=180&spdef=100&spe=115
+    const statVal = params.get(shortName);
+    if (statVal !== null && !isNaN(statVal)) {
+      customStats[apiName] = parseInt(statVal, 10);
+    }
+
+    // IVs (e.g., ?hp_iv=31&atk_iv=31)
+    const ivVal = params.get(`${shortName}_iv`);
+    if (ivVal !== null && !isNaN(ivVal)) {
+      customIvs[apiName] = parseInt(ivVal, 10);
+    }
+
+    // EVs (e.g., ?hp_ev=252&atk_ev=252)
+    const evVal = params.get(`${shortName}_ev`);
+    if (evVal !== null && !isNaN(evVal)) {
+      customEvs[apiName] = parseInt(evVal, 10);
+    }
+  });
+
+  const overrides = {
+    nickname,
+    ability,
+    tera,
+    moves,
+    item,
+    nature,
+    stats: customStats,
+    ivs: customIvs,
+    evs: customEvs
+  };
+
+  loadPokemon(query, overrides);
+
+  const auto = params.get('autoreplay');
+  if (auto) {
+    const interval = parseInt(auto, 10) || 8000;
+    setInterval(() => animateStats(getDuration()), interval);
+  }
+})();
+</script>
+</body>
+</html>

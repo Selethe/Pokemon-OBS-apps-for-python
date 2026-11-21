@@ -1,0 +1,57 @@
+d-d-d-d-(dave) (Ceruledge) @ Loaded Dice  
+Ability: Flash Fire  
+EVs: 4 Atk / 252 SpA / 252 Spe  
+Hasty Nature  
+IVs: 0 Atk  
+Shiny: Yes  
+Tera Type: Psychic  
+- Disable  
+- Fire Blast  
+- Clear Smog  
+- Psycho Cut  
+
+Rayquaza-Mega  
+Ability: Delta Stream  
+EVs: 252 Atk / 108 Def  
+Naughty Nature  
+-   
+-   
+-   
+-   
+
+Dondozo  
+Ability: No Ability  
+EVs: 252 SpD  
+Mild Nature  
+Shiny: Yes  
+Tera Type: Water  
+- Close Combat  
+- Aura Sphere  
+- Dark Pulse  
+- Facade  
+
+Urshifu-Rapid-Strike  
+Ability: Unseen Fist  
+-   
+-   
+-   
+-   
+
+Urshifu  
+Ability: Unseen Fist  
+-   
+-   
+-   
+-   
+
+Minior-Indigo @ Expert Belt  
+Ability: Shields Down  
+EVs: 116 HP / 36 Atk / 96 Def / 40 SpA / 144 SpD / 44 Spe  
+Naive Nature  
+IVs: 0 Spe  
+Tera Type: Fighting  
+- Ancient Power  
+- Meteor Beam  
+- Earthquake  
+- Psychic  
+
