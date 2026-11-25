@@ -1,57 +1,57 @@
-d-d-d-d-(dave) (Ceruledge) @ Loaded Dice  
-Ability: Flash Fire  
-EVs: 4 Atk / 252 SpA / 252 Spe  
-Hasty Nature  
-IVs: 0 Atk  
-Shiny: Yes  
-Tera Type: Psychic  
-- Disable  
-- Fire Blast  
-- Clear Smog  
-- Psycho Cut  
+Boulder to cry on (Iron Boulder) @ Booster Energy
+Ability: Quark Drive
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Mighty Cleave
+- Psycho Cut
+- Protect
+- Swords Dance
 
-Rayquaza-Mega  
-Ability: Delta Stream  
-EVs: 252 Atk / 108 Def  
-Naughty Nature  
--   
--   
--   
--   
+Dim Sum Devourer (Volcanion) @ Power Herb
+Ability: Water Absorb
+EVs: 252 SpA / 8 SpD / 248 Spe
+Modest Nature
+IVs: 0 Atk
+- Steam Eruption
+- Sludge Bomb
+- Solar Beam
+- Will-O-Wisp
 
-Dondozo  
-Ability: No Ability  
-EVs: 252 SpD  
-Mild Nature  
-Shiny: Yes  
-Tera Type: Water  
-- Close Combat  
-- Aura Sphere  
-- Dark Pulse  
-- Facade  
+All bow tied up (Sylveon) @ Choice Scarf
+Ability: Pixilate
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Hyper Voice
+- Draining Kiss
+- Shadow Ball
+- Psyshock
 
-Urshifu-Rapid-Strike  
-Ability: Unseen Fist  
--   
--   
--   
--   
+Tremor Trevor (Stonjourner) @ Pixie Plate
+Ability: Power Spot
+Tera Type: Fairy
+EVs: 252 Atk / 4 SpA / 216 Spe
+Naive Nature
+- Stealth Rock
+- Stone Edge
+- Rock Polish
+- Tera Blast
 
-Urshifu  
-Ability: Unseen Fist  
--   
--   
--   
--   
+REGIrayquazaGIGAS (Regigigas) @ Leftovers
+Ability: Slow Start
+Shiny: Yes
+EVs: 4 Atk / 252 SpD / 252 Spe
+Jolly Nature
+- Protect
+- Body Slam
+- Knock Off
+- Substitute
 
-Minior-Indigo @ Expert Belt  
-Ability: Shields Down  
-EVs: 116 HP / 36 Atk / 96 Def / 40 SpA / 144 SpD / 44 Spe  
-Naive Nature  
-IVs: 0 Spe  
-Tera Type: Fighting  
-- Ancient Power  
-- Meteor Beam  
-- Earthquake  
-- Psychic  
-
+Born to buzz (Yanmega) @ Choice Specs
+Ability: Speed Boost
+EVs: 252 SpA / 4 SpD / 252 Spe
+- Modest Nature
+- Air Slash
+- Bug Buzz
+- Shadow Ball
+- U-turn

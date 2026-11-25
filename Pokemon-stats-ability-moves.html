@@ -437,7 +437,7 @@
    ?duration=2200                                     -> animation duration in ms
    ?hidecontrols                                      -> hide the bottom control panel (OBS mode)
    ?autoreplay=8000                                   -> auto-replay every N ms (loop demo)
-   ?hp=100&atk=180&def=100&spa=180&spdef=100&spd=115  -> Base stats
+   ?hp=100&atk=180&def=100&spa=180&spd=100&spe=115  -> Base stats
    ?hp_ev=252&atk_ev=252
    ?hp_iv=31&atk_iv=31
    ?tera=normal
@@ -684,7 +684,7 @@ const STAT_MAP = {
   atk: 'attack',
   def: 'defense',
   spa: 'special-attack',
-  spdef: 'special-defense',
+  spd: 'special-defense',
   spe: 'speed'
 };
 async function resolveDisplayId(data) {
@@ -760,7 +760,7 @@ async function loadPokemon(query, overrides = {}) {
     });
 
     // Create the Tera Type Badge
-    const teraType = overrides.tera.toLowerCase() || data.types[0].type.name;
+    const teraType = overrides.tera ? overrides.tera.toLowerCase() : data.types[0].type.name;
     const teraTypeCapitalized = teraType.charAt(0).toUpperCase() + teraType.slice(1);
     
     const teraBadge = document.createElement('span');
