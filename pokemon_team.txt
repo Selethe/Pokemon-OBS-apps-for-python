@@ -50,7 +50,7 @@ Jolly Nature
 Born to buzz (Yanmega) @ Choice Specs
 Ability: Speed Boost
 EVs: 252 SpA / 4 SpD / 252 Spe
-- Modest Nature
+Modest Nature
 - Air Slash
 - Bug Buzz
 - Shadow Ball

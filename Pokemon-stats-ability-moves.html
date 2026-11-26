@@ -66,10 +66,11 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   .sprite {
-    max-width: 350px;
-    max-height: 350px;
-    object-fit: contain;
+    max-width: 250px;
+    max-height: 250px;
+    object-fit: cover;
     filter: drop-shadow(0 12px 18px rgba(0,0,0,0.6));
+    object-fit: contain;
   }
 
   /* Identity formatting */
@@ -505,6 +506,11 @@ const NORMAL_BASE   = 'https://projectpokemon.org/images/normal-sprite';
 const SHOWD_BASE    = 'https://play.pokemonshowdown.com/sprites/ani'
 
 function setSpriteChain(spriteEl, name, staticFallback) {
+  try {
+    name = name.replace('. ', '');
+  } catch (err) {
+  }
+  console.log(name)
   const candidates = [
     `${SHOWD_BASE}/${name}.gif`,
     `${SWSH_BASE}/${name}.gif`,
@@ -541,7 +547,6 @@ function buildStats(stats, customIvs = {}, customEvs = {}, nature) {
   let total = 0;
   
   const natureStats = NATURE_MAP[nature];
-  console.log(nature)
   STAT_ORDER.forEach(name => {
     const s = stats.find(x => x.name === name);
     const value = s ? s.value>255?255:s.value : 0;
@@ -716,13 +721,22 @@ async function resolveDisplayId(data) {
   // Fallback to the original ID if no base/standard form is found
   return data.id;
 }
-
+async function loadExceptions() {
+    const response = await fetch("pokename_exceptions.json");
+    const Exceptions_data = await response.json();
+    return Exceptions_data;
+}
 /* ---- Fetch Pokémon from PokeAPI ---- */
 async function loadPokemon(query, overrides = {}) {
   const body = document.body;
   body.classList.add('loading');
+  const Exceptions_data = await loadExceptions();
   try {
-    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(query.toLowerCase())}`);
+    const pokemonName = Object.hasOwn(Exceptions_data, query.toLowerCase())
+    ? Exceptions_data[query.toLowerCase()]
+    : query.toLowerCase();
+    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(pokemonName.toLowerCase())}`);
+
     if (!res.ok) throw new Error('Pokémon not found');
     const data = await res.json();
 
@@ -730,7 +744,7 @@ async function loadPokemon(query, overrides = {}) {
     const staticArt = data.sprites.other['official-artwork']?.front_default || data.sprites.front_default;
     
     // Load animated sprite via fallback chain (uses data.name for the URL)
-    setSpriteChain(document.getElementById('sprite'), data.name, staticArt);
+    setSpriteChain(document.getElementById('sprite'), pokemonName ? data.name : pokemonName, staticArt);
 
     // Override Nickname or default to uppercase Pokémon name
     const nicknameText = overrides.nickname ? overrides.nickname.toUpperCase() : data.name.toUpperCase().replace(/-/g,' ');
