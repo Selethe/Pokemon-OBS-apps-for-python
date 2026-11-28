@@ -744,7 +744,7 @@ async function loadPokemon(query, overrides = {}) {
     const staticArt = data.sprites.other['official-artwork']?.front_default || data.sprites.front_default;
     
     // Load animated sprite via fallback chain (uses data.name for the URL)
-    setSpriteChain(document.getElementById('sprite'), pokemonName ? data.name : pokemonName, staticArt);
+    setSpriteChain(document.getElementById('sprite'), Object.hasOwn(Exceptions_data, query.toLowerCase()) ? query.toLowerCase() : pokemonName, staticArt);
 
     // Override Nickname or default to uppercase Pokémon name
     const nicknameText = overrides.nickname ? overrides.nickname.toUpperCase() : data.name.toUpperCase().replace(/-/g,' ');
@@ -765,6 +765,17 @@ async function loadPokemon(query, overrides = {}) {
     // Create the Type Badges
     const typesEl = document.getElementById('types');
     typesEl.innerHTML = '';
+
+    data.types = ["silvally", "arceus"].includes(data.name) 
+    ? [{
+          "slot": 1,
+          "type": {
+              "name": query.toLowerCase().replace(/^.*?-/, ''),
+              "url": "https://pokeapi.co/api/v2/type/1/"
+          }
+      }]
+    : data.types;
+    console.log(data.types)
     data.types.forEach(t => {
       const badge = document.createElement('span');
       badge.className = 'type-badge';

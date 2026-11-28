@@ -160,3 +160,6 @@ Wat ik denk de stream kan uitzien.pptx
 t.xlsx
 ~$t.xlsx
 pokemon_shwdn.csv
+CTkScrollableDropdown/__init__.py
+CTkScrollableDropdown/ctk_scrollable_dropdown_frame.py
+CTkScrollableDropdown/ctk_scrollable_dropdown.py
