@@ -111,10 +111,11 @@ async function runTests() {
             errors: errors.join(" | ") || "No errors detected"
         });
 
-        console.log(
-            `${status}: ${url.href}`
-        );
-
+        if (status == 'FAIL'){
+            console.log(
+                `${status}: ${url.href}`
+            );
+        }
         await context.close();
     }
 

@@ -507,10 +507,10 @@ const SHOWD_BASE    = 'https://play.pokemonshowdown.com/sprites/ani'
 
 function setSpriteChain(spriteEl, name, staticFallback) {
   try {
-    name = name.replace('. ', '');
+    name = name.replace('. ', '').replace('-x','x').replace('-y','y');
   } catch (err) {
   }
-  console.log(name)
+  
   const candidates = [
     `${SHOWD_BASE}/${name}.gif`,
     `${SWSH_BASE}/${name}.gif`,
@@ -723,14 +723,15 @@ async function resolveDisplayId(data) {
 }
 async function loadExceptions() {
     const response = await fetch("https://raw.githubusercontent.com/Selethe/Pokemon-OBS-apps-for-python/master/pokename_exceptions.json");
-    //const Exceptions_data = await response.json();
-    return response;
+    Exceptions_data = await response.json();
+    return Exceptions_data;
 }
 /* ---- Fetch Pokémon from PokeAPI ---- */
 async function loadPokemon(query, overrides = {}) {
   const body = document.body;
   body.classList.add('loading');
   const Exceptions_data = await loadExceptions();
+
   try {
     const pokemonName = Object.hasOwn(Exceptions_data, query.toLowerCase())
     ? Exceptions_data[query.toLowerCase()]
@@ -747,9 +748,9 @@ async function loadPokemon(query, overrides = {}) {
     setSpriteChain(document.getElementById('sprite'), Object.hasOwn(Exceptions_data, query.toLowerCase()) ? query.toLowerCase() : pokemonName, staticArt);
 
     // Override Nickname or default to uppercase Pokémon name
-    const nicknameText = overrides.nickname ? overrides.nickname.toUpperCase() : data.name.toUpperCase().replace(/-/g,' ');
+    const nicknameText = overrides.nickname ? overrides.nickname.toUpperCase() : data.species.name.toUpperCase().replace(/-/g,' ');
     document.getElementById('nickname').textContent = nicknameText;
-    document.getElementById('name').textContent = data.name.replace(/-/g,' ');
+    document.getElementById('name').textContent = data.species.name;
     document.getElementById('nature-name').textContent = overrides.nature ? overrides.nature.charAt(0).toUpperCase()+ overrides.nature.slice(1) : 'Adamant'
 
     // Ignore the pokeapi numbering and pick the basenumber of the pokemon see #10079 rayquaza-mega
@@ -774,7 +775,7 @@ async function loadPokemon(query, overrides = {}) {
           }
       }]
     : data.types;
-    console.log(data.types)
+    
     data.types.forEach(t => {
       const badge = document.createElement('span');
       badge.className = 'type-badge';
