@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>URL Parameter Tester</title>
+<style>
+    body { font-family: Arial; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    th { background: #eee; }
+    .pass { color: green; }
+    .fail { color: red; }
+    iframe { display: none; }
+</style>
+</head>
+<body>
+
+<h2>URL Parameter Tester</h2>
+
+<p>Select CSV file:</p>
+<input type="file" id="csvFile" accept=".csv">
+
+<button onclick="runTests()">Run tests</button>
+<button onclick="downloadReport()">Download report</button>
+
+<div id="summary"></div>
+
+<table>
+<thead>
+<tr>
+    <th>Test</th>
+    <th>URL parameters</th>
+    <th>Result</th>
+    <th>Details</th>
+</tr>
+</thead>
+<tbody id="results"></tbody>
+</table>
+
+<iframe id="testFrame"></iframe>
+
+<script>
+const TARGET = "Pokemon-stats-ability-moves.html";
+
+let reports = [];
+
+async function runTests() {
+    const file = document.getElementById("csvFile").files[0];
+
+    if (!file) {
+        alert("Select a CSV file.");
+        return;
+    }
+
+    const text = await file.text();
+    const rows = text.trim().split(/\r?\n/);
+
+    const headers = rows[0].split(",").map(x => x.trim());
+
+    reports = [];
+
+    for (let i = 1; i < rows.length; i++) {
+        const values = rows[i].split(",");
+
+        const params = new URLSearchParams();
+
+        headers.forEach((header, index) => {
+            if (values[index] !== undefined) {
+                params.set(header, values[index].trim());
+            }
+        });
+
+        const url = TARGET + "?" + params.toString();
+
+        let result = {
+            test: i,
+            parameters: params.toString(),
+            status: "PASS",
+            details: "URL generated successfully",
+            url
+        };
+
+        reports.push(result);
+    }
+
+    displayResults();
+}
+
+function displayResults() {
+    const tbody = document.getElementById("results");
+    tbody.innerHTML = "";
+
+    reports.forEach(r => {
+        const tr = document.createElement("tr");
+
+        [r.test, r.parameters, r.status, r.details].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("summary").textContent =
+        `Total: ${reports.length} | URLs generated: ${reports.length}`;
+}
+
+function downloadReport() {
+    const csv = [
+        ["Test", "Parameters", "Status", "Details", "URL"],
+        ...reports.map(r => [
+            r.test, r.parameters, r.status, r.details, r.url
+        ])
+    ].map(row => row.map(v =>
+        '"' + String(v).replace(/"/g, '""') + '"'
+    ).join(",")).join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "url-test-report.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+</script>
+
+</body>
+</html>

@@ -722,9 +722,9 @@ async function resolveDisplayId(data) {
   return data.id;
 }
 async function loadExceptions() {
-    const response = await fetch("pokename_exceptions.json");
-    const Exceptions_data = await response.json();
-    return Exceptions_data;
+    const response = await fetch("https://raw.githubusercontent.com/Selethe/Pokemon-OBS-apps-for-python/master/pokename_exceptions.json");
+    //const Exceptions_data = await response.json();
+    return response;
 }
 /* ---- Fetch Pokémon from PokeAPI ---- */
 async function loadPokemon(query, overrides = {}) {
@@ -771,7 +771,6 @@ async function loadPokemon(query, overrides = {}) {
           "slot": 1,
           "type": {
               "name": query.toLowerCase().replace(/^.*?-/, ''),
-              "url": "https://pokeapi.co/api/v2/type/1/"
           }
       }]
     : data.types;

@@ -1,0 +1,25 @@
+{
+  "name": "pokemon-obs-apps-for-python",
+  "version": "1.0.0",
+  "description": "A way to show of pokemon stats and sprites in OBS and change them on a whim based on pokemon showdown teams or  just selected sprites",
+  "main": "test.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Selethe/Pokemon-OBS-apps-for-python.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Selethe/Pokemon-OBS-apps-for-python/issues"
+  },
+  "homepage": "https://github.com/Selethe/Pokemon-OBS-apps-for-python#readme",
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "playwright": "^1.65.2"
+  }
+}
